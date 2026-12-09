@@ -55,6 +55,7 @@ RSpec.describe CanonicalHost do
     status, headers, = CanonicalHost.new(app).call(Rack::MockRequest.env_for("https://www.findjeesauce.com/stores/7?x=1"))
     expect(status).to eq(301)
     expect(headers["location"]).to eq("https://findjeesauce.com/stores/7?x=1")
+    expect(headers["strict-transport-security"]).to eq("max-age=63072000; includeSubDomains")
   ensure
     ENV.delete("CANONICAL_HOST")
   end

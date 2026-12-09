@@ -10,7 +10,10 @@ class CanonicalHost
   def call(env)
     request = Rack::Request.new(env)
     if @host && request.host == "www.#{@host}"
-      [ 301, { "location" => "https://#{@host}#{request.fullpath}", "content-type" => "text/plain" }, [ "Moved" ] ]
+      # This answers before Rails' own SSL middleware, so the redirect carries
+      # the HSTS header itself (same value force_ssl sends).
+      [ 301, { "location" => "https://#{@host}#{request.fullpath}", "content-type" => "text/plain",
+               "strict-transport-security" => "max-age=63072000; includeSubDomains" }, [ "Moved" ] ]
     else
       @app.call(env)
     end
